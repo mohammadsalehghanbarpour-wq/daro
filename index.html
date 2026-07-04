@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Small Animal Antimicrobial Formulary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F1F3EF;
+    --surface:#FFFFFF;
+    --ink:#16241F;
+    --ink-soft:#51615A;
+    --ink-faint:#8A968F;
+    --border:#DCE3DC;
+    --accent:#0B5D4F;
+    --accent-soft:#E4EFEA;
+    --tier1:#2E7D5B;
+    --tier1-bg:#E7F3EC;
+    --tier2:#9C6B08;
+    --tier2-bg:#FBF1DD;
+    --tier3:#A63D40;
+    --tier3-bg:#FBE9E8;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(22,36,31,0.06), 0 1px 1px rgba(22,36,31,0.04);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.serif{font-family:'Source Serif 4',serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:var(--accent);}
+
+  /* ---------- Header ---------- */
+  header.site{
+    background:linear-gradient(155deg,#0F2E27 0%, #123A31 55%, #0B5D4F 100%);
+    color:#F4F7F5;
+    padding:2.2rem 1.5rem 1.6rem;
+  }
+  .header-inner{max-width:1100px;margin:0 auto;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    font-size:0.72rem;
+    color:#9FD8C4;
+    margin:0 0 0.6rem;
+  }
+  header.site h1{
+    font-size:clamp(1.7rem,3.4vw,2.5rem);
+    margin:0 0 0.5rem;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  header.site p.sub{
+    max-width:640px;
+    color:#D6E7E0;
+    margin:0;
+    font-size:0.98rem;
+  }
+
+  /* ---------- Disclaimer ---------- */
+  .disclaimer{
+    max-width:1100px;
+    margin:1.1rem auto 0;
+    background:#FBF1DD;
+    border:1px solid #E9D6A3;
+    color:#5B4718;
+    border-radius:var(--radius);
+    padding:0.85rem 1.1rem;
+    font-size:0.85rem;
+    display:flex;
+    gap:0.6rem;
+    align-items:flex-start;
+  }
+  .disclaimer strong{color:#40330F;}
+  .disclaimer .mark{font-size:1.05rem;line-height:1.2;}
+
+  /* ---------- Controls ---------- */
+  .controls-wrap{
+    position:sticky; top:0; z-index:20;
+    background:var(--bg);
+    border-bottom:1px solid var(--border);
+    padding:0.9rem 1.5rem;
+  }
+  .controls{max-width:1100px;margin:0 auto;}
+  .search-row{display:flex; gap:0.6rem; margin-bottom:0.7rem;}
+  #searchInput{
+    flex:1;
+    padding:0.65rem 0.9rem;
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:0.95rem;
+    font-family:'Inter',sans-serif;
+    background:var(--surface);
+    color:var(--ink);
+  }
+  #searchInput:focus{outline:2px solid var(--accent); outline-offset:1px;}
+  .result-count{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.78rem;
+    color:var(--ink-faint);
+    white-space:nowrap;
+    align-self:center;
+    min-width:88px;
+    text-align:right;
+  }
+  .chip-rows{display:flex; flex-direction:column; gap:0.5rem;}
+  .chip-scroll{display:flex; gap:0.4rem; overflow-x:auto; padding-bottom:2px;}
+  .chip-scroll::-webkit-scrollbar{height:4px;}
+  .chip{
+    font-family:'Inter',sans-serif;
+    font-size:0.8rem;
+    font-weight:500;
+    padding:0.36rem 0.78rem;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--ink-soft);
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .chip:hover{border-color:var(--accent);}
+  .chip.active{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+  }
+  .chip.tier1.active{background:var(--tier1); border-color:var(--tier1);}
+  .chip.tier2.active{background:var(--tier2); border-color:var(--tier2);}
+  .chip.tier3.active{background:var(--tier3); border-color:var(--tier3);}
+  .chip-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.68rem;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-faint);
+    align-self:center;
+    margin-right:0.2rem;
+  }
+
+  /* ---------- Main / Cards ---------- */
+  main{max-width:1100px; margin:0 auto; padding:1.4rem 1.5rem 3rem;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:0.9rem;}
+  details.card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-left:5px solid var(--tier1);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  details.card[data-tier="2"]{border-left-color:var(--tier2);}
+  details.card[data-tier="3"]{border-left-color:var(--tier3);}
+
+  summary.card-head{
+    list-style:none;
+    cursor:pointer;
+    padding:0.95rem 1.1rem;
+    display:flex;
+    flex-direction:column;
+    gap:0.4rem;
+  }
+  summary.card-head::-webkit-details-marker{display:none;}
+  .card-top{display:flex; justify-content:space-between; align-items:flex-start; gap:0.6rem;}
+  .drug-name{font-size:1.12rem; font-weight:600; margin:0; line-height:1.25;}
+  .caret{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--ink-faint);
+    font-size:0.85rem;
+    transition:transform 0.2s;
+    flex-shrink:0;
+    margin-top:0.15rem;
+  }
+  details[open] .caret{transform:rotate(45deg);}
+  .brand-names{font-size:0.82rem; color:var(--ink-faint); font-style:italic;}
+  .badge-row{display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.15rem;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.66rem;
+    letter-spacing:0.03em;
+    text-transform:uppercase;
+    padding:0.2rem 0.5rem;
+    border-radius:5px;
+    background:#EEF1EE;
+    color:var(--ink-soft);
+  }
+  .badge.tier1{background:var(--tier1-bg); color:var(--tier1);}
+  .badge.tier2{background:var(--tier2-bg); color:var(--tier2);}
+  .badge.tier3{background:var(--tier3-bg); color:var(--tier3);}
+  .spectrum-line{font-size:0.85rem; color:var(--ink-soft); margin-top:0.1rem;}
+
+  .card-body{
+    padding:0 1.1rem 1.15rem;
+    border-top:1px solid var(--border);
+    margin-top:0.15rem;
+    padding-top:0.9rem;
+  }
+  .section-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.68rem;
+    text-transform:uppercase;
+    letter-spacing:0.09em;
+    color:var(--accent);
+    margin:0.9rem 0 0.35rem;
+  }
+  .section-label:first-child{margin-top:0;}
+  .card-body p{margin:0; font-size:0.9rem; color:var(--ink);}
+  .card-body ul{margin:0; padding-left:1.1rem; font-size:0.9rem;}
+  .card-body li{margin-bottom:0.2rem;}
+
+  table.dose-table{width:100%; border-collapse:collapse; font-size:0.87rem;}
+  table.dose-table th{
+    text-align:left;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.68rem;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--ink-faint);
+    padding:0.25rem 0.4rem 0.35rem 0;
+    border-bottom:1px solid var(--border);
+  }
+  table.dose-table td{
+    padding:0.4rem 0.4rem 0.4rem 0;
+    border-bottom:1px solid var(--border);
+    vertical-align:top;
+  }
+  table.dose-table tr:last-child td{border-bottom:none;}
+  .dose-figure{font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--ink);}
+
+  .callout{
+    border-radius:8px;
+    padding:0.65rem 0.8rem;
+    font-size:0.85rem;
+    margin-top:0.3rem;
+  }
+  .callout.caution{background:var(--tier3-bg); color:#6B2426; border:1px solid #EFC7C6;}
+  .callout.steward{background:var(--accent-soft); color:#0B3F35; border:1px solid #C6E1D6;}
+
+  .empty-state{
+    text-align:center;
+    padding:3rem 1rem;
+    color:var(--ink-faint);
+  }
+  .empty-state .serif{font-size:1.2rem; color:var(--ink-soft); display:block; margin-bottom:0.3rem;}
+
+  /* ---------- Footer ---------- */
+  footer{
+    background:#0F2E27;
+    color:#CFE3DB;
+    padding:2rem 1.5rem 2.6rem;
+    margin-top:2rem;
+  }
+  .footer-inner{max-width:1100px; margin:0 auto;}
+  footer h2{color:#F4F7F5; font-size:1.1rem; margin:0 0 0.8rem;}
+  footer ol{padding-left:1.2rem; margin:0 0 1.2rem; font-size:0.85rem;}
+  footer li{margin-bottom:0.4rem;}
+  footer .note{font-size:0.78rem; color:#9FB8AE; border-top:1px solid #234B41; padding-top:1rem;}
+
+  @media (max-width:560px){
+    header.site{padding:1.6rem 1.1rem 1.3rem;}
+    .controls-wrap{padding:0.75rem 1.1rem;}
+    main{padding:1.1rem 1.1rem 2.4rem;}
+    .grid{grid-template-columns:1fr;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    *{transition:none !important;}
+  }
+
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="header-inner">
+    <p class="eyebrow">Clinical Reference · Dogs &amp; Cats</p>
+    <h1>Small Animal Antimicrobial Formulary</h1>
+    <p class="sub">A quick-lookup dosing and stewardship reference for the antibiotics most commonly used in canine and feline practice — organized by class, tiered by stewardship priority.</p>
+  </div>
+</header>
+
+<div class="disclaimer">
+  <span class="mark">⚠</span>
+  <div><strong>Educational reference only.</strong> Dosages summarize commonly cited ranges from standard veterinary references. Always confirm current dosing, contraindications, and culture/susceptibility data against the current edition of Plumb's Veterinary Drug Handbook or the BSAVA Small Animal Formulary, and apply clinical judgment for the individual patient before prescribing.</div>
+</div>
+
+<div class="controls-wrap">
+  <div class="controls">
+    <div class="search-row">
+      <input type="text" id="searchInput" placeholder="Search by drug name, brand, class, or indication…" autocomplete="off">
+      <span class="result-count" id="resultCount"></span>
+    </div>
+    <div class="chip-rows">
+      <div class="chip-scroll" id="categoryChips"></div>
+      <div class="chip-scroll" id="tierChips">
+        <span class="chip-label">Stewardship</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="grid" id="cardGrid"></div>
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <span class="serif">No matching antibiotics</span>
+    Try a different drug name, class, or indication.
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <h2>References</h2>
+    <ol>
+      <li>BSAVA Small Animal Formulary (current edition), British Small Animal Veterinary Association.</li>
+      <li>Plumb, D.C. — Plumb's Veterinary Drug Handbook (current edition), Wiley-Blackwell.</li>
+      <li>International Society for Companion Animal Infectious Diseases (ISCAID) — Guidelines for the Diagnosis and Management of Bacterial Urinary Tract Infections in Dogs and Cats.</li>
+      <li>ISCAID — Guidelines for the Diagnosis and Management of Superficial and Deep Pyoderma in Dogs.</li>
+      <li>ISCAID — Antimicrobial Stewardship Guidelines for the Treatment of Urinary Tract Disease, Skin/Soft Tissue, and Respiratory Infections in Companion Animals.</li>
+    </ol>
+    <p class="note">Built as an educational quick-reference tool. Not a substitute for a current formulary, laboratory culture and susceptibility testing, or veterinary clinical judgment. Stewardship tiers reflect general ISCAID-aligned principles (favor narrow-spectrum, culture-guided use of higher-tier agents) rather than a fixed institutional policy — follow your hospital's antibiogram and stewardship protocol where available.</p>
+  </div>
+</footer>
+
+<script>
+const DRUGS = [
+  // ---------------- PENICILLINS ----------------
+  {
+    name:"Amoxicillin", brands:"Amoxil, Robamox-V", category:"Penicillins", tier:1,
+    moa:"Binds penicillin-binding proteins (PBPs) to block peptidoglycan cross-linking in the bacterial cell wall; bactericidal and time-dependent.",
+    spectrum:"Gram-positive cocci (Staph, Strep), some Gram-negatives (E. coli, Proteus). Inactivated by bacterial beta-lactamases; no Pseudomonas activity.",
+    dog:"10–20 mg/kg PO q8–12h", cat:"10–20 mg/kg PO q12h",
+    indications:["Uncomplicated UTI","Skin and soft-tissue infection","Susceptible respiratory infection","Leptospirosis (adjunct)"],
+    cautions:"Ineffective against beta-lactamase-producing organisms. GI upset (vomiting, diarrhea) is the most common adverse effect. Hypersensitivity reactions are rare but possible.",
+    steward:"First-line for many uncomplicated infections. Reserve amoxicillin-clavulanate or broader agents for confirmed resistance rather than defaulting to them empirically."
+  },
+  {
+    name:"Amoxicillin–Clavulanate", brands:"Clavamox, Synulox", category:"Penicillins", tier:1,
+    moa:"Amoxicillin's cell-wall action combined with clavulanate, which inhibits bacterial beta-lactamases and restores activity against beta-lactamase-producing strains.",
+    spectrum:"Broader than amoxicillin alone — Gram-positive, many Gram-negatives, anaerobes, beta-lactamase-producing Staph and E. coli. No Pseudomonas activity.",
+    dog:"12.5–25 mg/kg PO q12h", cat:"12.5–25 mg/kg PO q12h",
+    indications:["Pyoderma","Wound and bite-wound infections","UTI (beta-lactamase producers)","Periodontal infection"],
+    cautions:"GI upset is common; give with food. Rare idiosyncratic hepatotoxicity reported. Not needed for infections susceptible to amoxicillin alone.",
+    steward:"First-line where beta-lactamase production is likely or confirmed. Avoid routine use for uncomplicated cystitis where narrower-spectrum amoxicillin is adequate."
+  },
+  {
+    name:"Ampicillin", brands:"Polyflex, Omnipen", category:"Penicillins", tier:1,
+    moa:"Same PBP-binding, cell-wall synthesis inhibition as amoxicillin.",
+    spectrum:"Similar to amoxicillin; commonly given parenterally for systemic coverage.",
+    dog:"20–40 mg/kg IV/IM/SC q6–8h", cat:"20–40 mg/kg IV/IM/SC q6–8h",
+    indications:["Perioperative/surgical prophylaxis","Systemic Gram-positive infection","Sepsis (empirical, combination therapy)"],
+    cautions:"Poor and unreliable oral bioavailability — use amoxicillin instead for oral therapy. Injection site irritation possible.",
+    steward:"First-line injectable option for prophylaxis and initial empirical therapy pending culture."
+  },
+  {
+    name:"Penicillin G (Procaine)", brands:"Various", category:"Penicillins", tier:1,
+    moa:"Natural penicillin; inhibits peptidoglycan cross-linking via PBP binding.",
+    spectrum:"Gram-positive cocci, anaerobes, and notably Leptospira spp. Susceptible to beta-lactamases.",
+    dog:"20,000–40,000 IU/kg IM/SC q12–24h", cat:"20,000–40,000 IU/kg IM/SC q12–24h",
+    indications:["Leptospirosis (acute phase)","Anaerobic infections","Actinomycosis"],
+    cautions:"Injection site reactions with procaine formulations. Not effective against beta-lactamase-producing organisms or most Gram-negatives.",
+    steward:"Narrow-spectrum first-line choice when the organism is known to be susceptible, notably Leptospira."
+  },
+
+  // ---------------- CEPHALOSPORINS ----------------
+  {
+    name:"Cephalexin", brands:"Keflex, Rilexine", category:"Cephalosporins", tier:1,
+    moa:"First-generation cephalosporin; inhibits PBP-mediated cell wall synthesis, bactericidal.",
+    spectrum:"Strong Gram-positive coverage including many beta-lactamase-producing Staph; modest Gram-negative activity. No Pseudomonas or Enterococcus coverage.",
+    dog:"15–30 mg/kg PO q12h (up to q8h for deep pyoderma)", cat:"15–25 mg/kg PO q12h",
+    indications:["Superficial and deep pyoderma","Skin and soft-tissue infection","Uncomplicated UTI"],
+    cautions:"GI upset possible. Adjust interval in renal impairment. Cross-reactivity possible in penicillin-allergic patients.",
+    steward:"First-line for canine pyoderma per ISCAID; avoid extending courses beyond what lesion resolution requires."
+  },
+  {
+    name:"Cefazolin", brands:"Ancef (injectable)", category:"Cephalosporins", tier:1,
+    moa:"First-generation injectable cephalosporin; PBP-mediated cell wall synthesis inhibition.",
+    spectrum:"Strong Gram-positive coverage, modest Gram-negative; not Pseudomonas.",
+    dog:"20–25 mg/kg IV q6–8h; surgical prophylaxis 22 mg/kg IV at induction, repeat q90min intraop", cat:"20–25 mg/kg IV q6–8h",
+    indications:["Surgical/perioperative prophylaxis","Systemic Gram-positive infection"],
+    cautions:"IV use only in most protocols; monitor injection site with IM/SC use. Renal dose adjustment if impaired.",
+    steward:"Preferred agent for surgical prophylaxis — first-line and narrow-spectrum for this purpose."
+  },
+  {
+    name:"Cefpodoxime Proxetil", brands:"Simplicef", category:"Cephalosporins", tier:2,
+    moa:"Third-generation oral cephalosporin; PBP-mediated inhibition of cell-wall synthesis.",
+    spectrum:"Broad Gram-positive and Gram-negative coverage, including some beta-lactamase producers.",
+    dog:"5–10 mg/kg PO q24h", cat:"Extra-label, ~5 mg/kg PO q24h",
+    indications:["Pyoderma unresponsive to first-line agents","UTI (culture-directed)","Soft-tissue infection"],
+    cautions:"Reserve for cases with documented resistance to first-line agents; not intended as a default first choice.",
+    steward:"Second-line — ISCAID recommends reserving third-generation cephalosporins for culture-confirmed need rather than empirical first use."
+  },
+  {
+    name:"Cefovecin", brands:"Convenia (long-acting injectable)", category:"Cephalosporins", tier:2,
+    moa:"Third-generation cephalosporin formulated for extended release; same PBP-based mechanism.",
+    spectrum:"Broad Gram-positive and Gram-negative coverage.",
+    dog:"8 mg/kg SC once; may repeat once after 14 days if indicated", cat:"8 mg/kg SC once; may repeat once after 14 days if indicated",
+    indications:["Skin infection when oral dosing is not feasible","UTI when compliance is a major barrier"],
+    cautions:"Detectable in tissue for up to ~65 days, producing a prolonged period of selective pressure. Avoid repeated or routine use; use caution with renal/hepatic impairment.",
+    steward:"Second-line, reserved for genuine compliance barriers — not a convenience substitute for oral first-line therapy."
+  },
+
+  // ---------------- FLUOROQUINOLONES ----------------
+  {
+    name:"Enrofloxacin", brands:"Baytril", category:"Fluoroquinolones", tier:3,
+    moa:"Inhibits bacterial DNA gyrase and topoisomerase IV, blocking DNA replication; bactericidal and concentration-dependent.",
+    spectrum:"Strong Gram-negative coverage including Pseudomonas; moderate Gram-positive; poor anaerobic coverage.",
+    dog:"5–20 mg/kg PO/IV/SC q24h", cat:"Maximum 5 mg/kg PO q24h",
+    indications:["Complicated/pyelonephritis-associated UTI","Culture-confirmed Gram-negative infection","Prostatitis"],
+    cautions:"Cartilage abnormalities in growing dogs — avoid in puppies during rapid growth (roughly <8 months, longer in giant breeds). Doses above 5 mg/kg/day in cats are linked to retinal degeneration and blindness. Avoid in pregnancy.",
+    steward:"Critically important antimicrobial — reserve for confirmed or strongly suspected Gram-negative infection based on culture; not a first-line choice for uncomplicated UTI or skin infection."
+  },
+  {
+    name:"Marbofloxacin", brands:"Zeniquin", category:"Fluoroquinolones", tier:3,
+    moa:"Same DNA gyrase/topoisomerase IV inhibition as other fluoroquinolones.",
+    spectrum:"Broad Gram-negative coverage with moderate Gram-positive activity.",
+    dog:"2–5.5 mg/kg PO q24h", cat:"2–5.5 mg/kg PO q24h",
+    indications:["Complicated UTI","Skin infection (culture-directed)","Respiratory infection"],
+    cautions:"Cartilage risk in growing animals; CNS stimulation reported rarely. Retinal toxicity risk in cats appears lower than enrofloxacin but caution is still warranted at higher doses.",
+    steward:"Culture-guided use only; avoid as an empirical first choice."
+  },
+  {
+    name:"Pradofloxacin", brands:"Veraflox", category:"Fluoroquinolones", tier:3,
+    moa:"Next-generation fluoroquinolone; dual DNA gyrase/topoisomerase IV inhibition improves potency and anaerobic coverage.",
+    spectrum:"Broad Gram-negative and Gram-positive coverage plus useful anaerobic activity.",
+    dog:"3 mg/kg PO q24h", cat:"5–7.5 mg/kg PO q24h",
+    indications:["Skin infection (culture-directed)","UTI","Some anaerobic involvement"],
+    cautions:"Improved retinal safety margin versus enrofloxacin in cats at labeled doses, but excessive doses should still be avoided. Rare bone marrow suppression reported in cats at high doses.",
+    steward:"Culture-guided, second/third-line use only, in line with fluoroquinolone stewardship principles."
+  },
+  {
+    name:"Orbifloxacin", brands:"Orbax", category:"Fluoroquinolones", tier:3,
+    moa:"DNA gyrase/topoisomerase IV inhibition, as with other fluoroquinolones.",
+    spectrum:"Broad Gram-negative, moderate Gram-positive coverage.",
+    dog:"2.5–7.5 mg/kg PO q24h", cat:"2.5–7.5 mg/kg PO q24h",
+    indications:["UTI","Skin and soft-tissue infection (culture-directed)"],
+    cautions:"Class-wide cartilage and retinal cautions apply; avoid in growing dogs and at high doses in cats.",
+    steward:"Reserve for confirmed need; avoid empirical first-line use."
+  },
+
+  // ---------------- TETRACYCLINES ----------------
+  {
+    name:"Doxycycline", brands:"Vibramycin", category:"Tetracyclines", tier:1,
+    moa:"Binds the bacterial 30S ribosomal subunit, blocking protein synthesis; bacteriostatic.",
+    spectrum:"Broad — Gram-positive, Gram-negative, plus Rickettsia, Mycoplasma, Chlamydia, Bartonella, and vector-borne organisms (Ehrlichia, Anaplasma, Borrelia).",
+    dog:"5 mg/kg PO q12h or 10 mg/kg PO q24h", cat:"5 mg/kg PO q12h or 10 mg/kg PO q24h",
+    indications:["Ehrlichiosis, anaplasmosis, Lyme disease","Mycoplasma infection","Bartonellosis","Leptospirosis (elimination phase)"],
+    cautions:"Can cause esophageal stricture in cats if a dry tablet lodges in the esophagus — always follow with a food or water bolus, or use a liquid formulation. Avoid in pregnant animals and young puppies/kittens (tooth discoloration, enamel hypoplasia).",
+    steward:"First-line for vector-borne disease and Mycoplasma/Bartonella; important agent to preserve rather than substitute unnecessarily."
+  },
+  {
+    name:"Minocycline", brands:"Minocin", category:"Tetracyclines", tier:2,
+    moa:"Same 30S ribosomal binding mechanism as doxycycline; better lipid solubility and tissue penetration.",
+    spectrum:"Similar to doxycycline with improved CNS and prostatic penetration.",
+    dog:"5–12.5 mg/kg PO q12h", cat:"5–12.5 mg/kg PO q12h",
+    indications:["Prostatic infection","CNS-involved infection","Alternative when doxycycline is unavailable"],
+    cautions:"Vestibular signs (ataxia) reported in cats. Same esophageal and pregnancy cautions as doxycycline.",
+    steward:"Second-line alternative to doxycycline for specific tissue-penetration needs."
+  },
+
+  // ---------------- MACROLIDES / LINCOSAMIDES ----------------
+  {
+    name:"Azithromycin", brands:"Zithromax", category:"Macrolides & Lincosamides", tier:2,
+    moa:"Binds the bacterial 50S ribosomal subunit, inhibiting protein synthesis; concentrates within tissues and phagocytic cells, giving a long tissue half-life.",
+    spectrum:"Gram-positive organisms, some Gram-negatives, and atypicals such as Mycoplasma and Bartonella.",
+    dog:"5–10 mg/kg PO q24h", cat:"5–10 mg/kg PO q24–72h (protocols vary by indication)",
+    indications:["Respiratory infection","Bartonellosis","Toxoplasmosis (adjunct)"],
+    cautions:"GI upset is the main adverse effect. Hepatic metabolism — use cautiously with hepatic impairment.",
+    steward:"Reserve for specific indications (Bartonella, atypical respiratory pathogens) rather than routine skin or urinary use."
+  },
+  {
+    name:"Erythromycin", brands:"Erythrocin", category:"Macrolides & Lincosamides", tier:3,
+    moa:"50S ribosomal binding, protein synthesis inhibition; also has prokinetic GI motilin-receptor activity unrelated to its antibacterial effect.",
+    spectrum:"Gram-positive organisms; historically used for Campylobacter.",
+    dog:"10–20 mg/kg PO q8h", cat:"10–20 mg/kg PO q8h",
+    indications:["Susceptible Gram-positive infection (largely historical)"],
+    cautions:"Vomiting and GI upset are common and often dose-limiting.",
+    steward:"Largely superseded by azithromycin; use is now uncommon in small animal practice."
+  },
+  {
+    name:"Clindamycin", brands:"Antirobe, Clindacyl", category:"Macrolides & Lincosamides", tier:1,
+    moa:"Binds the 50S ribosomal subunit, inhibiting protein synthesis; bacteriostatic (bactericidal at high tissue concentrations).",
+    spectrum:"Gram-positive aerobes and obligate anaerobes; also active against Toxoplasma and Neospora. No Gram-negative aerobic activity.",
+    dog:"5.5–11 mg/kg PO q12h", cat:"5.5–11 mg/kg PO q12–24h",
+    indications:["Dental and oral infections","Osteomyelitis","Toxoplasmosis/neosporosis","Anaerobic infections","Pyoderma (alternative agent)"],
+    cautions:"Can cause esophageal irritation in cats if dosed dry — give with food or a water chase. GI upset possible.",
+    steward:"First-line for dental/anaerobic infection and toxoplasmosis; a good narrow-spectrum alternative for pyoderma."
+  },
+
+  // ---------------- AMINOGLYCOSIDES ----------------
+  {
+    name:"Gentamicin", brands:"Gentocin", category:"Aminoglycosides", tier:3,
+    moa:"Irreversibly binds the 30S ribosomal subunit, causing mRNA misreading; bactericidal and concentration-dependent.",
+    spectrum:"Strong Gram-negative aerobic coverage including Pseudomonas; some Staph activity. No anaerobic activity.",
+    dog:"9–14 mg/kg IV/IM/SC q24h (once-daily dosing preferred)", cat:"5–8 mg/kg IV/IM/SC q24h",
+    indications:["Serious Gram-negative systemic infection","Topical otic/ophthalmic infection (much lower local exposure)"],
+    cautions:"Nephrotoxic and ototoxic — ensure adequate hydration, monitor renal parameters, avoid in dehydrated or azotemic patients, and avoid concurrent nephrotoxic drugs. Limit systemic courses to the shortest effective duration.",
+    steward:"Reserve for serious, culture-confirmed Gram-negative infection where safer alternatives are inadequate; short-course systemic use with monitoring."
+  },
+  {
+    name:"Amikacin", brands:"Amiglyde-V", category:"Aminoglycosides", tier:3,
+    moa:"Same ribosomal mechanism as gentamicin; often retains activity against gentamicin-resistant strains.",
+    spectrum:"Broad Gram-negative coverage including many resistant Pseudomonas isolates.",
+    dog:"15–30 mg/kg IV/IM/SC q24h", cat:"10–14 mg/kg IV/IM/SC q24h",
+    indications:["Resistant Gram-negative infection (especially Pseudomonas)","Culture-directed therapy after gentamicin failure"],
+    cautions:"Same nephrotoxicity/ototoxicity profile as gentamicin; requires hydration status monitoring and, ideally, renal parameter tracking.",
+    steward:"Reserved for resistant Gram-negative organisms confirmed by culture and susceptibility testing."
+  },
+
+  // ---------------- SULFONAMIDES ----------------
+  {
+    name:"Trimethoprim–Sulfamethoxazole", brands:"Tribrissen (TMS/TMP-SMX)", category:"Sulfonamides", tier:1,
+    moa:"Sequentially blocks two steps of bacterial folic acid synthesis (dihydropteroate synthase and dihydrofolate reductase), producing synergistic, typically bactericidal activity.",
+    spectrum:"Broad Gram-positive and Gram-negative coverage, plus activity against Toxoplasma, Neospora, and Nocardia.",
+    dog:"15–30 mg/kg (combined) PO q12h", cat:"15–30 mg/kg (combined) PO q12h — used more cautiously than in dogs",
+    indications:["Uncomplicated and complicated UTI","Respiratory infection","Prostatitis","Toxoplasmosis/neosporosis","Nocardiosis"],
+    cautions:"Keratoconjunctivitis sicca reported with prolonged use, especially in Dobermans. Hepatotoxicity, blood dyscrasias, and hypersensitivity reactions possible — Dobermans appear predisposed. Avoid in pregnant or breeding animals; consider folate supplementation with prolonged courses.",
+    steward:"Good first-line choice for many UTIs and specific protozoal indications; monitor for idiosyncratic reactions on longer courses."
+  },
+
+  // ---------------- NITROIMIDAZOLES ----------------
+  {
+    name:"Metronidazole", brands:"Flagyl", category:"Nitroimidazoles", tier:1,
+    moa:"Reduced by anaerobic organisms into reactive intermediates that damage bacterial and protozoal DNA; bactericidal against anaerobes and antiprotozoal.",
+    spectrum:"Obligate anaerobes and protozoa, notably Giardia.",
+    dog:"10–15 mg/kg PO q12h (Giardiasis: ~25 mg/kg q12h for 5–7 days)", cat:"7.5–15 mg/kg PO q12h",
+    indications:["Anaerobic infection","Giardiasis","Antibiotic-responsive/chronic enteropathy (adjunct)","Hepatic encephalopathy (adjunct, low dose)"],
+    cautions:"Neurotoxicity (ataxia, seizures, vestibular signs) with high doses or prolonged courses — discontinue and reassess if neurologic signs appear. Avoid in early pregnancy. Hepatic metabolism.",
+    steward:"First-line for anaerobic and Giardia infections; use the lowest effective dose and shortest effective course."
+  },
+
+  // ---------------- OTHER / RESTRICTED ----------------
+  {
+    name:"Chloramphenicol", brands:"Chloromycetin", category:"Other / Restricted", tier:2,
+    moa:"Binds the 50S ribosomal subunit and inhibits peptidyl transferase, giving broad-spectrum bacteriostatic activity.",
+    spectrum:"Broad Gram-positive, Gram-negative, and anaerobic coverage; also active against Rickettsia and Chlamydia. Crosses the blood–brain barrier well.",
+    dog:"40–50 mg/kg PO q8h", cat:"12.5–20 mg/kg PO q12h (cats are more sensitive to dose-dependent marrow suppression)",
+    indications:["CNS infection","Anaerobic infection","Infections resistant to first-line agents"],
+    cautions:"Dose-dependent, reversible bone marrow suppression. Handlers should wear gloves — rare but serious idiosyncratic aplastic anemia has been reported in humans exposed to the drug.",
+    steward:"Reserve for specific indications (CNS penetration, resistant organisms) where the toxicity/handling risk is justified."
+  },
+  {
+    name:"Rifampin", brands:"Rifadin", category:"Other / Restricted", tier:3,
+    moa:"Inhibits bacterial DNA-dependent RNA polymerase.",
+    spectrum:"Gram-positive organisms including some methicillin-resistant Staph, plus Actinomyces and Rhodococcus.",
+    dog:"5–10 mg/kg PO q24h — always combined with another effective antibiotic", cat:"Uncommonly used; extra-label",
+    indications:["Resistant staphylococcal infection (adjunct/combination)","Actinomycosis","Rhodococcus infection"],
+    cautions:"Never use as monotherapy — resistance develops rapidly. Hepatotoxic; induces hepatic CYP450 enzymes causing significant drug interactions. Harmlessly discolors urine/tears/saliva orange.",
+    steward:"Restricted — combination therapy only, ideally with specialist or culture-guided input given resistance and toxicity concerns."
+  },
+  {
+    name:"Vancomycin", brands:"Vancocin", category:"Other / Restricted", tier:3,
+    moa:"Inhibits cell wall synthesis by binding D-Ala-D-Ala peptidoglycan precursors — a distinct target from beta-lactams, allowing activity against beta-lactam-resistant organisms.",
+    spectrum:"Gram-positive only, including methicillin-resistant Staphylococcus pseudintermedius/aureus (MRSP/MRSA).",
+    dog:"15 mg/kg IV q6–8h, infused slowly over 30–60 minutes", cat:"15 mg/kg IV q6–8h, infused slowly over 30–60 minutes",
+    indications:["Confirmed multidrug-resistant Gram-positive infection unresponsive to other agents"],
+    cautions:"Nephrotoxic and ototoxic; rapid infusion can trigger histamine-mediated ('red man') reactions. Requires culture and susceptibility confirmation before use.",
+    steward:"Last-line agent, critically important in human medicine — use only with culture-confirmed multidrug-resistant infection and no viable alternative, ideally with specialist consultation."
+  },
+  {
+    name:"Linezolid", brands:"Zyvox", category:"Other / Restricted", tier:3,
+    moa:"Binds the 50S ribosomal subunit and blocks formation of the initiation complex; bacteriostatic.",
+    spectrum:"Gram-positive organisms including MRSA/MRSP and vancomycin-resistant Enterococcus (VRE).",
+    dog:"10–15 mg/kg PO q8–12h (limited veterinary data)", cat:"10–15 mg/kg PO q8–12h (limited veterinary data)",
+    indications:["Multidrug-resistant Gram-positive infection when no other options remain"],
+    cautions:"Thrombocytopenia with prolonged use; GI upset; high cost; veterinary evidence is limited.",
+    steward:"Absolute last resort — human-critical antimicrobial reserved for culture-confirmed, otherwise untreatable infection with specialist/infectious-disease consultation."
+  },
+  {
+    name:"Nitrofurantoin", brands:"Macrobid, Furadantin", category:"Other / Restricted", tier:2,
+    moa:"Reduced by bacterial enzymes into reactive intermediates that damage DNA and ribosomal proteins; bactericidal. Concentrates in urine rather than achieving therapeutic systemic levels.",
+    spectrum:"Gram-positive and Gram-negative urinary pathogens including E. coli, Staph, and Enterococcus; not effective against Pseudomonas or most Proteus.",
+    dog:"4–5 mg/kg PO q8h", cat:"Extra-label use; limited established dosing — use with caution",
+    indications:["Uncomplicated lower urinary tract infection only (not pyelonephritis or systemic infection)"],
+    cautions:"Requires normal renal excretion for efficacy and safety — avoid in renal impairment. Pulmonary and hepatic toxicity reported with prolonged use.",
+    steward:"Second-line option for lower UTI resistant to first-line agents; urine-specific use only, not for upper tract or systemic infection."
+  }
+];
+
+const categories = [...new Set(DRUGS.map(d => d.category))];
+const tierMeta = {1:{label:"First-line", cls:"tier1"}, 2:{label:"Second-line", cls:"tier2"}, 3:{label:"Restricted", cls:"tier3"}};
+
+let activeCategory = null;
+let activeTier = null;
+
+function buildChips(){
+  const catWrap = document.getElementById('categoryChips');
+  const allChip = document.createElement('button');
+  allChip.className = 'chip active';
+  allChip.textContent = 'All classes';
+  allChip.dataset.value = '';
+  catWrap.appendChild(allChip);
+  categories.forEach(cat => {
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.textContent = cat;
+    chip.dataset.value = cat;
+    catWrap.appendChild(chip);
+  });
+  catWrap.addEventListener('click', e => {
+    if(e.target.tagName !== 'BUTTON') return;
+    activeCategory = e.target.dataset.value || null;
+    [...catWrap.children].forEach(c => c.classList.toggle('active', c === e.target));
+    render();
+  });
+
+  const tierWrap = document.getElementById('tierChips');
+  const allTier = document.createElement('button');
+  allTier.className = 'chip active';
+  allTier.textContent = 'All tiers';
+  allTier.dataset.value = '';
+  tierWrap.appendChild(allTier);
+  [1,2,3].forEach(t => {
+    const chip = document.createElement('button');
+    chip.className = `chip ${tierMeta[t].cls}`;
+    chip.textContent = tierMeta[t].label;
+    chip.dataset.value = t;
+    tierWrap.appendChild(chip);
+  });
+  tierWrap.addEventListener('click', e => {
+    if(e.target.tagName !== 'BUTTON') return;
+    activeTier = e.target.dataset.value || null;
+    [...tierWrap.children].forEach(c => { if(c.tagName==='BUTTON') c.classList.toggle('active', c === e.target); });
+    render();
+  });
+}
+
+function matchesSearch(drug, q){
+  if(!q) return true;
+  const hay = [drug.name, drug.brands, drug.category, drug.indications.join(' '), drug.spectrum].join(' ').toLowerCase();
+  return hay.includes(q.toLowerCase());
+}
+
+function cardHTML(d){
+  const t = tierMeta[d.tier];
+  const cautionItems = Array.isArray(d.cautions) ? d.cautions : [d.cautions];
+  return `
+  <details class="card" data-tier="${d.tier}">
+    <summary class="card-head">
+      <div class="card-top">
+        <h3 class="drug-name serif">${d.name}</h3>
+        <span class="caret">+</span>
+      </div>
+      <div class="brand-names">${d.brands}</div>
+      <div class="badge-row">
+        <span class="badge">${d.category}</span>
+        <span class="badge ${t.cls}">Tier ${d.tier} · ${t.label}</span>
+      </div>
+      <div class="spectrum-line">${d.spectrum}</div>
+    </summary>
+    <div class="card-body">
+      <p class="section-label">Mechanism of action</p>
+      <p>${d.moa}</p>
+
+      <p class="section-label">Standard dosage</p>
+      <table class="dose-table">
+        <tr><th>Species</th><th>Dose</th></tr>
+        <tr><td>Dog</td><td class="dose-figure">${d.dog}</td></tr>
+        <tr><td>Cat</td><td class="dose-figure">${d.cat}</td></tr>
+      </table>
+
+      <p class="section-label">Clinical indications</p>
+      <ul>${d.indications.map(i => `<li>${i}</li>`).join('')}</ul>
+
+      <p class="section-label">Cautions &amp; contraindications</p>
+      <div class="callout caution">${cautionItems.join(' ')}</div>
+
+      <p class="section-label">Stewardship note</p>
+      <div class="callout steward">${d.steward}</div>
+    </div>
+  </details>`;
+}
+
+function render(){
+  const q = document.getElementById('searchInput').value.trim();
+  const grid = document.getElementById('cardGrid');
+  const empty = document.getElementById('emptyState');
+  const countEl = document.getElementById('resultCount');
+
+  const filtered = DRUGS.filter(d => {
+    const catOk = !activeCategory || d.category === activeCategory;
+    const tierOk = !activeTier || String(d.tier) === String(activeTier);
+    return catOk && tierOk && matchesSearch(d, q);
+  });
+
+  grid.innerHTML = filtered.map(cardHTML).join('');
+  empty.style.display = filtered.length ? 'none' : 'block';
+  countEl.textContent = `${filtered.length} of ${DRUGS.length}`;
+}
+
+document.getElementById('searchInput').addEventListener('input', render);
+buildChips();
+render();
+</script>
+</body>
+</html>
